@@ -1,0 +1,153 @@
+
+{% extends "base.html" %}
+
+{% block title %}AquaSense | Intelligent Water Analysis{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+
+    <div class="hero-content">
+
+        <div class="eyebrow">
+            INTELLIGENT WATER QUALITY PLATFORM
+        </div>
+
+        <h1>
+            Understand Water.
+            <span>Protect Health.</span>
+        </h1>
+
+        <p>
+            AquaSense combines machine learning, explainable AI and
+            scientific water-quality assessment to analyse datasets,
+            identify potential concerns and generate meaningful insights.
+        </p>
+
+        <div class="hero-actions">
+
+            <a href="{{ url_for('register') }}" class="btn-primary">
+                Get Started →
+            </a>
+
+            <a href="{{ url_for('login') }}" class="btn-secondary">
+                Login
+            </a>
+
+        </div>
+
+        <div class="hero-note">
+            CSV-based analysis · Machine learning · AI-powered reporting
+        </div>
+
+    </div>
+
+    <div class="hero-visual">
+
+        <div class="water-circle">
+            <span>💧</span>
+        </div>
+
+        <div class="floating-card floating-top">
+            <span class="status-dot"></span>
+            Intelligent Analysis
+        </div>
+
+        <div class="floating-card floating-bottom">
+            <span>◈</span>
+            Water Intelligence
+        </div>
+
+    </div>
+
+</section>
+
+
+<section class="features-section">
+
+    <div class="section-heading">
+
+        <div class="eyebrow">OUR CAPABILITIES</div>
+
+        <h2>More than just water prediction</h2>
+
+        <p>
+            A complete analytical approach to understanding
+            water-quality measurements.
+        </p>
+
+    </div>
+
+    <div class="feature-grid">
+
+        <div class="feature-card">
+
+            <div class="feature-icon">◈</div>
+
+            <h3>Machine Learning</h3>
+
+            <p>
+                Predict water potability using trained
+                classification models.
+            </p>
+
+        </div>
+
+
+        <div class="feature-card">
+
+            <div class="feature-icon">⌁</div>
+
+            <h3>Health Risk Intelligence</h3>
+
+            <p>
+                Interpret potentially concerning measurements
+                and explain possible health implications.
+            </p>
+
+        </div>
+
+
+        <div class="feature-card">
+
+            <div class="feature-icon">⌗</div>
+
+            <h3>Explainable AI</h3>
+
+            <p>
+                Understand which parameters influence
+                machine-learning predictions.
+            </p>
+
+        </div>
+
+
+        <div class="feature-card">
+
+            <div class="feature-icon">▤</div>
+
+            <h3>Intelligent Reports</h3>
+
+            <p>
+                Generate detailed analytical reports with
+                charts, insights and recommendations.
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<section class="disclaimer">
+
+    <strong>Scientific note:</strong>
+
+    Machine-learning predictions and automated risk assessments
+    are screening tools. They do not replace laboratory testing
+    or official drinking-water certification.
+
+</section>
+
+{% endblock %}

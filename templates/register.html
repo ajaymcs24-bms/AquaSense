@@ -1,0 +1,172 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account | AquaSense</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="auth-page">
+
+<header class="auth-navbar">
+
+    <a href="/" class="brand">
+        💧 Aqua<span>Sense</span>
+    </a>
+
+    <div>
+        <span>Already registered?</span>
+        <a href="{{ url_for('login') }}" class="login-link">
+            Login
+        </a>
+    </div>
+
+</header>
+
+<main class="auth-layout">
+
+    <section class="auth-intro">
+
+        <span class="eyebrow">JOIN AQUASENSE</span>
+
+        <h1>Turn water data into meaningful insights.</h1>
+
+        <p>
+            Create your account to train machine-learning models,
+            analyse new water samples and maintain your individual
+            report history.
+        </p>
+
+        <div class="benefit-list">
+            <p>✓ CSV-based water-quality analysis</p>
+            <p>✓ Trained machine-learning model</p>
+            <p>✓ Individual analysis reports</p>
+            <p>✓ Scientific risk screening</p>
+        </div>
+
+        <div class="intro-note">
+            <span>🔬</span>
+            <div>
+                <strong>Smarter Water Analysis</strong>
+                <small>One platform for data, predictions and insights.</small>
+            </div>
+        </div>
+
+    </section>
+
+    <section class="auth-card">
+
+        <span class="account-label">● CREATE ACCOUNT</span>
+
+        <h2>Get started</h2>
+
+        <p class="muted">
+            Enter your details to create your AquaSense account.
+        </p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="alert {{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST" action="{{ url_for('register') }}">
+
+            <label for="name">Full name</label>
+
+            <input
+                id="name"
+                name="name"
+                type="text"
+                placeholder="Your full name"
+                autocomplete="name"
+                required
+            >
+
+            <label for="email">Email address</label>
+
+            <input
+                id="email"
+                name="email"
+                type="email"
+                placeholder="you@example.com"
+                autocomplete="email"
+                required
+            >
+
+            <label for="password">Password</label>
+
+            <input
+                id="password"
+                name="password"
+                type="password"
+                minlength="8"
+                placeholder="At least 8 characters"
+                autocomplete="new-password"
+                required
+            >
+
+            <label for="user_category">Account category (optional)</label>
+
+            <select id="user_category" name="user_category">
+                <option value="">Select category</option>
+                <option value="Student">Student</option>
+                <option value="Researcher">Researcher</option>
+                <option value="Water quality professional">
+                    Water quality professional
+                </option>
+                <option value="Other">Other</option>
+            </select>
+
+            <label for="purpose">Purpose (optional)</label>
+
+            <select id="purpose" name="purpose">
+                <option value="">Select purpose</option>
+                <option value="Academic project">Academic project</option>
+                <option value="Research">Research</option>
+                <option value="Water quality screening">
+                    Water quality screening
+                </option>
+                <option value="Other">Other</option>
+            </select>
+
+            <label for="purpose_details">Additional details (optional)</label>
+
+            <textarea
+                id="purpose_details"
+                name="purpose_details"
+                rows="3"
+                placeholder="Tell us briefly about your use"
+            ></textarea>
+
+            <button class="auth-button" type="submit">
+                Create Account →
+            </button>
+
+        </form>
+
+        <div class="auth-bottom">
+            Already have an account?
+            <a href="{{ url_for('login') }}">Login</a>
+        </div>
+
+        <div class="security-note">
+            🔒 Your password is stored as a secure hash.
+        </div>
+
+    </section>
+
+</main>
+
+<footer class="auth-footer">
+    © 2026 AquaSense | Water Quality Intelligence
+</footer>
+
+</body>
+</html>

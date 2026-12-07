@@ -1,0 +1,1991 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AquaSense | Analysis Report</title>
+
+    <style>
+        :root {
+            --bg: #f3f7fc;
+            --surface: #ffffff;
+            --border: #dce8f2;
+            --text: #24364b;
+            --muted: #71849a;
+            --primary: #2878d0;
+            --primary-dark: #175da9;
+            --success: #2878d0;
+            --warning: #d99125;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            font-family: Inter, -apple-system, BlinkMacSystemFont,
+                "Segoe UI", sans-serif;
+        }
+
+        a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            position: fixed;
+            inset: 0 auto 0 0;
+            width: 245px;
+            background: white;
+            border-right: 1px solid var(--border);
+            padding: 28px 17px;
+            z-index: 10;
+        }
+
+        .brand {
+            font-size: 25px;
+            font-weight: 850;
+            padding: 0 12px 34px;
+            color: #2878d0;
+        }
+
+        .brand span {
+            color: #175da9;
+        }
+
+        .nav-label {
+            color: #93a4b5;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            padding: 15px 12px 8px;
+        }
+
+        .nav a {
+            display: block;
+            padding: 12px 13px;
+            margin: 4px 0;
+            border-radius: 10px;
+            color: #63788e;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .nav a:hover,
+        .nav a.active {
+            color: var(--primary);
+            background: #edf5ff;
+            text-decoration: none;
+        }
+
+        /* MAIN CONTENT */
+
+        .main {
+            margin-left: 245px;
+            padding: 32px 35px 55px;
+            max-width: 1600px;
+        }
+
+        .topbar,
+        .report-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            font-size: 28px;
+            margin: 0 0 7px;
+        }
+
+        h2 {
+            font-size: 19px;
+            margin: 0 0 17px;
+        }
+
+        h3 {
+            font-size: 15px;
+            margin: 0 0 12px;
+        }
+
+        .subtitle {
+            color: var(--muted);
+            margin: 0;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        /* CARDS */
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 22px;
+            margin-bottom: 18px;
+            min-width: 0;
+            box-shadow: 0 5px 18px rgba(40,80,120,.035);
+        }
+
+        .grid {
+            display: grid;
+            gap: 16px;
+        }
+
+        .metrics {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+
+        .two-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .parameter-grid {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .eyebrow {
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: .8px;
+            text-transform: uppercase;
+        }
+
+        .number {
+            font-size: 29px;
+            font-weight: 800;
+            margin: 12px 0 4px;
+        }
+
+        .accent {
+            color: var(--primary);
+        }
+
+        .caption {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        /* BUTTONS */
+
+        .btn {
+            display: inline-block;
+            border: 0;
+            border-radius: 9px;
+            background: var(--primary);
+            color: white;
+            padding: 11px 16px;
+            font-size: 13px;
+            font-weight: 750;
+            cursor: pointer;
+            margin: 3px;
+        }
+
+        .btn:hover {
+            background: var(--primary-dark);
+            color: white;
+            text-decoration: none;
+        }
+
+        .btn-outline {
+            background: white;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-outline:hover {
+            background: #edf5ff;
+            color: var(--primary-dark);
+        }
+
+        /* PROGRESS BARS */
+
+        .bar-row {
+            margin: 15px 0;
+        }
+
+        .bar-label {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 13px;
+            margin-bottom: 7px;
+        }
+
+        .bar-label span:last-child {
+            color: var(--muted);
+        }
+
+        .bar-track {
+            height: 9px;
+            background: #e8eff7;
+            border-radius: 99px;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #2878d0, #53a9ed);
+            border-radius: 99px;
+        }
+
+        .bar-fill.amber {
+            background: linear-gradient(90deg, #d99125, #f3c36b);
+        }
+
+        /* PARAMETER VALUES */
+
+        .parameter-values {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 9px;
+        }
+
+        .parameter-values div {
+            background: #f1f6fb;
+            border-radius: 9px;
+            padding: 10px;
+        }
+
+        .parameter-values small {
+            display: block;
+            color: var(--muted);
+            font-size: 10px;
+            margin-bottom: 5px;
+        }
+
+        .parameter-values strong {
+            font-size: 14px;
+            overflow-wrap: anywhere;
+        }
+
+        /* TABLES */
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 12px 10px;
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }
+
+        th {
+            color: var(--muted);
+            font-size: 11px;
+            text-transform: uppercase;
+        }
+
+        /* BADGES */
+
+        .badge {
+            display: inline-block;
+            border: 1px solid #c9e0fa;
+            color: var(--primary);
+            background: #edf5ff;
+            border-radius: 99px;
+            padding: 5px 10px;
+            font-size: 11px;
+            font-weight: 750;
+        }
+
+        .badge-success {
+            border-color: #c9e0fa;
+            background: #edf5ff;
+            color: var(--primary);
+        }
+
+        .badge-warning {
+            border-color: #f0d7a9;
+            background: #fff7e8;
+            color: var(--warning);
+        }
+
+        /* NOTICES */
+
+        .notice {
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.7;
+            margin-top: 15px;
+        }
+
+        .parameter-card,
+        .health-card {
+            margin: 0;
+            padding: 16px;
+            box-shadow: none;
+            background: #fbfdff;
+        }
+
+        .health-card {
+            margin-top: 14px;
+        }
+
+        /* AI REPORT */
+
+        .ai-status {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 18px;
+            padding: 13px 15px;
+            border-radius: 11px;
+            background: #edf5ff;
+            color: #315a82;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .ai-content {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            line-height: 1.8;
+            overflow-wrap: anywhere;
+        }
+
+        .ai-content h1 {
+            font-size: 23px;
+            color: #225f9e;
+            margin: 0 0 18px;
+        }
+
+        .ai-content h2 {
+            font-size: 19px;
+            color: #2868a8;
+            margin: 27px 0 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .ai-content h3 {
+            font-size: 15px;
+            color: #315a82;
+            margin: 19px 0 8px;
+        }
+
+        .ai-content p,
+        .ai-content li {
+            color: #43566b;
+            font-size: 14px;
+            line-height: 1.85;
+        }
+
+        .ai-content ul,
+        .ai-content ol {
+            padding-left: 25px;
+            margin: 10px 0 16px;
+        }
+
+        .ai-content li {
+            margin: 7px 0;
+        }
+
+        .ai-content strong {
+            color: #253e59;
+        }
+
+        .ai-content code {
+            background: #edf3f9;
+            padding: 2px 5px;
+            border-radius: 4px;
+        }
+
+        .ai-sources {
+            margin-top: 18px;
+            padding: 20px;
+            background: #f5f9fd;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+        }
+
+        .ai-sources li {
+            margin: 9px 0;
+            overflow-wrap: anywhere;
+        }
+
+        .ai-error {
+            padding: 18px;
+            background: #fff7ed;
+            border: 1px solid #f4d6b5;
+            border-radius: 10px;
+            color: #895a25;
+            line-height: 1.7;
+        }
+
+        /* RESPONSIVE DESIGN */
+
+        @media(max-width: 1100px) {
+            .metrics {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .parameter-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media(max-width: 760px) {
+            .sidebar {
+                position: static;
+                width: 100%;
+                padding: 18px;
+            }
+
+            .brand {
+                padding: 0 8px 15px;
+            }
+
+            .nav {
+                display: flex;
+                overflow-x: auto;
+                gap: 5px;
+            }
+
+            .nav-label {
+                display: none;
+            }
+
+            .nav a {
+                white-space: nowrap;
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 22px 15px 40px;
+            }
+
+            .two-grid,
+            .metrics,
+            .parameter-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .ai-content {
+                padding: 16px;
+            }
+        }
+
+        /* PRINT */
+
+        @media print {
+            body {
+                background: white;
+                color: #24364b;
+            }
+
+            .sidebar,
+            .no-print {
+                display: none !important;
+            }
+
+            .main {
+                margin: 0;
+                padding: 10px;
+                max-width: none;
+            }
+
+            .card {
+                background: white;
+                color: #24364b;
+                border: 1px solid #dce8f2;
+                box-shadow: none;
+                break-inside: avoid;
+            }
+
+            .ai-content {
+                border: none;
+            }
+
+            .eyebrow,
+            .caption,
+            .subtitle,
+            .notice {
+                color: #71849a;
+            }
+
+            .parameter-values div {
+                background: #f1f6fb;
+            }
+
+            th,
+            td {
+                border-bottom: 1px solid #dce8f2;
+            }
+
+            .bar-track {
+                background: #e8eff7;
+            }
+
+            a {
+                color: #2878d0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+
+    <div class="brand">Aqua<span>Sense</span></div>
+
+    <nav class="nav">
+
+        <div class="nav-label">Workspace</div>
+
+        <a href="{{ url_for('dashboard') }}">
+            ◫ &nbsp; Dashboard
+        </a>
+
+        <a href="{{ url_for('dashboard') }}#upload">
+            ⇧ &nbsp; Dataset Analysis
+        </a>
+
+        <a href="{{ url_for('history') }}" class="active">
+            ▤ &nbsp; Reports & History
+        </a>
+
+        <div class="nav-label">Account</div>
+
+        <a href="{{ url_for('logout') }}">
+            ↪ &nbsp; Logout
+        </a>
+
+    </nav>
+
+</aside>
+
+<main class="main">
+
+    <!-- HEADER -->
+
+    <header class="topbar">
+
+        <div>
+            <h1>Water Quality Analysis Report</h1>
+
+            <p class="subtitle">
+                AquaSense machine-learning analysis and scientific research
+            </p>
+        </div>
+
+        <div class="no-print">
+
+            <button class="btn" onclick="window.print()">
+                Download / Print Report
+            </button>
+
+            <a class="btn btn-outline" href="{{ url_for('dashboard') }}">
+                Dashboard
+            </a>
+
+        </div>
+
+    </header>
+
+
+    <!-- DATASET DETAILS -->
+
+    <section class="card">
+
+        <div class="report-heading">
+
+            <div>
+
+                <div class="eyebrow">Dataset filename</div>
+
+                <h2 style="margin:8px 0;">
+                    {{ report.filename }}
+                </h2>
+
+                <p class="subtitle">
+                    Report ID: #{{ report.id }}
+                </p>
+
+            </div>
+
+            <span class="badge badge-success">
+                {{ report.status }}
+            </span>
+
+        </div>
+
+        <p class="notice">
+            Analysis date: {{ report.created_at }}<br>
+            Model: Random Forest Classifier<br>
+            Dataset records analyzed: {{ result.total_records }}
+        </p>
+
+    </section>
+
+
+    <!-- SUMMARY CARDS -->
+
+    <section class="grid metrics">
+
+        <div class="card">
+            <div class="eyebrow">Total records</div>
+            <div class="number">{{ result.total_records }}</div>
+            <div class="caption">Records analyzed</div>
+        </div>
+
+        <div class="card">
+            <div class="eyebrow">Predicted potable</div>
+            <div class="number accent">{{ result.potable_count }}</div>
+            <div class="caption">Predicted class 1</div>
+        </div>
+
+        <div class="card">
+            <div class="eyebrow">Predicted not potable</div>
+            <div class="number">{{ result.not_potable_count }}</div>
+            <div class="caption">Predicted class 0</div>
+        </div>
+
+        <div class="card">
+            <div class="eyebrow">Missing values</div>
+            <div class="number">{{ result.total_missing }}</div>
+            <div class="caption">Before imputation</div>
+        </div>
+
+    </section>
+
+
+    <!-- MODEL EVALUATION -->
+
+    <section class="card">
+
+        <h2>1. Machine-Learning Evaluation</h2>
+
+        {% if result.metrics %}
+
+            <div class="grid metrics">
+
+                <div>
+                    <div class="eyebrow">Accuracy</div>
+                    <div class="number accent">
+                        {{ result.metrics.accuracy }}%
+                    </div>
+                </div>
+
+                <div>
+                    <div class="eyebrow">Precision</div>
+                    <div class="number">
+                        {{ result.metrics.precision }}%
+                    </div>
+                </div>
+
+                <div>
+                    <div class="eyebrow">Recall</div>
+                    <div class="number">
+                        {{ result.metrics.recall }}%
+                    </div>
+                </div>
+
+                <div>
+                    <div class="eyebrow">F1 Score</div>
+                    <div class="number">
+                        {{ result.metrics.f1_score }}%
+                    </div>
+                </div>
+
+            </div>
+
+            <p class="notice">
+                Metrics describe model performance on its held-out
+                test set. They do not establish the safety of an
+                individual water sample.
+            </p>
+
+        {% else %}
+
+            <p class="notice">
+                Model evaluation metrics are not available for this
+                prediction-only report. The saved trained model was
+                used to generate predictions.
+            </p>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- PREDICTION DISTRIBUTION -->
+
+    <section class="grid two-grid">
+
+        <div class="card">
+
+            <h2>2. Prediction Distribution</h2>
+
+            <div class="bar-row">
+
+                <div class="bar-label">
+                    <span>Predicted potable</span>
+                    <span>{{ result.potable_count }}</span>
+                </div>
+
+                <div class="bar-track">
+                    <div class="bar-fill"
+                         style="width: {{ (result.potable_count / result.total_records * 100) if result.total_records else 0 }}%">
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="bar-row">
+
+                <div class="bar-label">
+                    <span>Predicted not potable</span>
+                    <span>{{ result.not_potable_count }}</span>
+                </div>
+
+                <div class="bar-track">
+                    <div class="bar-fill amber"
+                         style="width: {{ (result.not_potable_count / result.total_records * 100) if result.total_records else 0 }}%">
+                    </div>
+                </div>
+
+            </div>
+
+            <p class="notice">
+                These are model predictions, not verified laboratory outcomes.
+            </p>
+
+        </div>
+
+
+        <div class="card">
+
+            <h2>3. Dataset Quality</h2>
+
+            <div class="bar-row">
+
+                <div class="bar-label">
+                    <span>Training records</span>
+                    <span>{{ result.training_records or 0 }}</span>
+                </div>
+
+                <div class="bar-track">
+                    <div class="bar-fill"
+                         style="width: {{ ((result.training_records or 0) / result.total_records * 100) if result.total_records else 0 }}%">
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="bar-row">
+
+                <div class="bar-label">
+                    <span>Testing records</span>
+                    <span>{{ result.testing_records or 0 }}</span>
+                </div>
+
+                <div class="bar-track">
+                    <div class="bar-fill"
+                         style="width: {{ ((result.testing_records or 0) / result.total_records * 100) if result.total_records else 0 }}%">
+                    </div>
+                </div>
+
+            </div>
+
+            <p class="notice">
+                Original records: {{ result.original_records or result.total_records }}<br>
+                Duplicate rows: {{ result.duplicate_rows or 0 }}
+            </p>
+
+        </div>
+
+    </section>
+
+
+    <!-- PARAMETER STATISTICS -->
+
+    <section class="card">
+
+        <h2>4. Water Quality Parameter Statistics</h2>
+
+        <p class="subtitle" style="margin-bottom:18px;">
+            Descriptive statistics calculated from the uploaded dataset.
+        </p>
+
+        <div class="grid parameter-grid">
+
+            {% for parameter, values in result.parameter_statistics.items() %}
+
+                <div class="card parameter-card">
+
+                    <h3>{{ parameter }}</h3>
+
+                    <div class="parameter-values">
+
+                        <div>
+                            <small>MEAN</small>
+                            <strong>{{ values.mean }}</strong>
+                        </div>
+
+                        <div>
+                            <small>MEDIAN</small>
+                            <strong>{{ values.median }}</strong>
+                        </div>
+
+                        <div>
+                            <small>MINIMUM</small>
+                            <strong>{{ values.minimum }}</strong>
+                        </div>
+
+                        <div>
+                            <small>MAXIMUM</small>
+                            <strong>{{ values.maximum }}</strong>
+                        </div>
+
+                        <div>
+                            <small>MISSING</small>
+                            <strong>{{ values.missing }}</strong>
+                        </div>
+
+                        <div>
+                            <small>IQR OUTLIERS</small>
+                            <strong>
+                                {{ result.outlier_counts.get(parameter, 0) }}
+                            </strong>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            {% else %}
+
+                <p>No parameter statistics are available.</p>
+
+            {% endfor %}
+
+        </div>
+
+        <p class="notice">
+            IQR outliers are statistically unusual observations.
+            They are not automatically evidence of contamination.
+        </p>
+
+    </section>
+
+
+    <!-- MISSING VALUES AND PREDICTIONS -->
+
+    <section class="grid two-grid">
+
+        <div class="card">
+
+            <h2>5. Missing Value Analysis</h2>
+
+            {% for parameter, count in result.missing_values.items() %}
+
+                <div class="bar-row">
+
+                    <div class="bar-label">
+                        <span>{{ parameter }}</span>
+                        <span>{{ count }}</span>
+                    </div>
+
+                    <div class="bar-track">
+                        <div class="bar-fill amber"
+                             style="width: {{ (count / result.total_records * 100) if result.total_records else 0 }}%">
+                        </div>
+                    </div>
+
+                </div>
+
+            {% else %}
+
+                <p>No missing-value information is available.</p>
+
+            {% endfor %}
+
+            <p class="notice">
+                Missing numerical values are handled using
+                the configured preprocessing pipeline.
+            </p>
+
+        </div>
+
+
+        <div class="card">
+
+            <h2>6. Sample Predictions</h2>
+
+            <div class="table-wrap">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Record</th>
+                            <th>Prediction</th>
+                            <th>Probability</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for item in result.prediction_preview %}
+
+                            <tr>
+
+                                <td>{{ item.record }}</td>
+
+                                <td>
+                                    <span class="badge">
+                                        {{ item.prediction }}
+                                    </span>
+                                </td>
+
+                                <td>{{ item.probability }}%</td>
+
+                            </tr>
+
+                        {% else %}
+
+                            <tr>
+                                <td colspan="3">
+                                    No prediction preview available.
+                                </td>
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- SCIENTIFIC WATER QUALITY ASSESSMENT -->
+
+    {% set health = result.get('health_assessment', {}) or {} %}
+    {% set summary = health.get('summary', {}) or {} %}
+    {% set parameters = health.get('parameters', []) or [] %}
+
+    <section class="card">
+
+        <h2>7. Scientific Water Quality Assessment</h2>
+
+        <p class="subtitle">
+            Parameter-wise statistical assessment, reference comparison
+            and possible concerns.
+        </p>
+
+        {% if health %}
+
+            {% set assessed = summary.get(
+                'total_numeric_parameters',
+                parameters|length
+            ) %}
+
+            {% set within = summary.get(
+                'within_configured_limits', 0
+            ) %}
+
+            {% set review = summary.get(
+                'review_required', 0
+            ) %}
+
+            {% set high = summary.get(
+                'high_attention', 0
+            ) %}
+
+            {% set undetermined = summary.get(
+                'undetermined', 0
+            ) %}
+
+            {% set comparable = within + review + high %}
+            {% set attention = review + high %}
+
+
+            <!-- SUMMARY METRICS -->
+
+            <div class="grid metrics">
+
+                <div class="card parameter-card">
+                    <div class="eyebrow">Parameters assessed</div>
+                    <div class="number">{{ assessed }}</div>
+                    <div class="caption">
+                        Numeric parameters evaluated
+                    </div>
+                </div>
+
+                <div class="card parameter-card">
+                    <div class="eyebrow">Comparable parameters</div>
+                    <div class="number accent">{{ comparable }}</div>
+                    <div class="caption">
+                        With a configured reference comparison
+                    </div>
+                </div>
+
+                <div class="card parameter-card">
+                    <div class="eyebrow">Need attention</div>
+                    <div class="number">{{ attention }}</div>
+                    <div class="caption">
+                        Review required or high attention
+                    </div>
+                </div>
+
+                <div class="card parameter-card">
+                    <div class="eyebrow">Undetermined</div>
+                    <div class="number">{{ undetermined }}</div>
+                    <div class="caption">
+                        Identity or reference not verified
+                    </div>
+                </div>
+
+            </div>
+
+
+            <!-- ASSESSMENT DISTRIBUTION -->
+
+            <div class="card health-card">
+
+                <h3>Assessment distribution</h3>
+
+                <div class="bar-row">
+
+                    <div class="bar-label">
+                        <span>Within configured limits</span>
+                        <span>{{ within }}</span>
+                    </div>
+
+                    <div class="bar-track">
+                        <div class="bar-fill"
+                             style="width: {{ (within / assessed * 100) if assessed else 0 }}%">
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="bar-row">
+
+                    <div class="bar-label">
+                        <span>Review required</span>
+                        <span>{{ review }}</span>
+                    </div>
+
+                    <div class="bar-track">
+                        <div class="bar-fill amber"
+                             style="width: {{ (review / assessed * 100) if assessed else 0 }}%">
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="bar-row">
+
+                    <div class="bar-label">
+                        <span>High attention</span>
+                        <span>{{ high }}</span>
+                    </div>
+
+                    <div class="bar-track">
+                        <div class="bar-fill amber"
+                             style="width: {{ (high / assessed * 100) if assessed else 0 }}%">
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="bar-row">
+
+                    <div class="bar-label">
+                        <span>Undetermined</span>
+                        <span>{{ undetermined }}</span>
+                    </div>
+
+                    <div class="bar-track">
+                        <div class="bar-fill"
+                             style="width: {{ (undetermined / assessed * 100) if assessed else 0 }}%">
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- INDIVIDUAL EXCEEDANCES -->
+
+            <div class="card health-card">
+
+                <h3>Individual sample assessment</h3>
+
+                <div class="grid two-grid">
+
+                    <div>
+                        <div class="eyebrow">
+                            Parameters with exceedances
+                        </div>
+
+                        <div class="number">
+                            {{ summary.get(
+                                'parameters_with_individual_exceedances', 0
+                            ) }}
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="eyebrow">
+                            Total individual exceedances
+                        </div>
+
+                        <div class="number">
+                            {{ summary.get(
+                                'total_individual_exceedances', 0
+                            ) }}
+                        </div>
+                    </div>
+
+                </div>
+
+                <p class="notice">
+                    Individual measurements can require attention even
+                    when the dataset average is within a configured limit.
+                </p>
+
+            </div>
+
+
+            <!-- PARAMETER-WISE FINDINGS -->
+
+            <h3 style="margin-top:25px;">
+                Parameter-wise scientific findings
+            </h3>
+
+            {% if parameters %}
+
+                {% for item in parameters %}
+
+                    {% set comparison =
+                        item.get('standard_comparison', {}) or {} %}
+
+                    {% set standard =
+                        comparison.get('standard', {}) or {} %}
+
+                    {% set bis =
+                        comparison.get('bis', {}) or {} %}
+
+                    {% set who =
+                        comparison.get('who', {}) or {} %}
+
+                    {% set individual =
+                        item.get('individual_sample_assessment', {}) or {} %}
+
+                    {% set stats =
+                        item.get('statistics', {}) or {} %}
+
+                    {% set risk = item.get('risk_level', 'undetermined') %}
+
+
+                    <div class="card health-card">
+
+                        <div class="report-heading">
+
+                            <div>
+
+                                <h3>
+                                    {{ item.get(
+                                        'column',
+                                        item.get('parameter', 'Parameter')
+                                    ) }}
+                                </h3>
+
+                                <p class="subtitle">
+                                    Reference parameter:
+                                    {{ item.get('parameter', 'Unknown') }}
+                                </p>
+
+                            </div>
+
+
+                            {% if risk == 'within_configured_limit' %}
+
+                                <span class="badge badge-success">
+                                    Within configured limits
+                                </span>
+
+                            {% elif risk == 'review_required' %}
+
+                                <span class="badge badge-warning">
+                                    Review required
+                                </span>
+
+                            {% elif risk == 'high' %}
+
+                                <span class="badge badge-warning">
+                                    High attention
+                                </span>
+
+                            {% else %}
+
+                                <span class="badge">
+                                    Undetermined
+                                </span>
+
+                            {% endif %}
+
+                        </div>
+
+
+                        <!-- MEASUREMENT STATISTICS -->
+
+                        <div class="grid parameter-values">
+
+                            <div>
+                                <small>MEAN</small>
+                                <strong>
+                                    {{ stats.get('mean', 'N/A') }}
+                                </strong>
+                            </div>
+
+                            <div>
+                                <small>MEDIAN</small>
+                                <strong>
+                                    {{ stats.get('median', 'N/A') }}
+                                </strong>
+                            </div>
+
+                            <div>
+                                <small>MINIMUM</small>
+                                <strong>
+                                    {{ stats.get('minimum', 'N/A') }}
+                                </strong>
+                            </div>
+
+                            <div>
+                                <small>MAXIMUM</small>
+                                <strong>
+                                    {{ stats.get('maximum', 'N/A') }}
+                                </strong>
+                            </div>
+
+                            <div>
+                                <small>UNIT</small>
+                                <strong>
+                                    {{ item.get('unit', 'Not provided') }}
+                                </strong>
+                            </div>
+
+                            <div>
+                                <small>CONFIDENCE</small>
+                                <strong>
+                                    {{ item.get('confidence', 'Not specified') }}
+                                </strong>
+                            </div>
+
+                        </div>
+
+
+                        <!-- REFERENCE COMPARISON -->
+
+                        <h3 style="margin-top:20px;">
+                            Reference comparison
+                        </h3>
+
+                        <p class="notice">
+                            {{ comparison.get(
+                                'message',
+                                standard.get(
+                                    'message',
+                                    'No verified comparison message available.'
+                                )
+                            ) }}
+                        </p>
+
+
+                        <!-- BIS COMPARISON -->
+
+                        {% if bis %}
+
+                            <div class="card parameter-card">
+
+                                <strong>BIS comparison</strong>
+
+                                <p class="notice">
+                                    Status:
+                                    {{ bis.get('status', 'Not available') }}
+                                </p>
+
+                                {% if bis.get('value') is not none %}
+                                    <p>
+                                        Compared value:
+                                        {{ bis.get('value') }}
+                                        {{ bis.get('unit', '') }}
+                                    </p>
+                                {% endif %}
+
+                                {% if bis.get('acceptable_min') is not none %}
+                                    <p>
+                                        Acceptable minimum:
+                                        {{ bis.get('acceptable_min') }}
+                                    </p>
+                                {% endif %}
+
+                                {% if bis.get('acceptable_max') is not none %}
+                                    <p>
+                                        Acceptable maximum:
+                                        {{ bis.get('acceptable_max') }}
+                                    </p>
+                                {% endif %}
+
+                                {% if bis.get('permissible_max') is not none %}
+                                    <p>
+                                        Permissible maximum:
+                                        {{ bis.get('permissible_max') }}
+                                    </p>
+                                {% endif %}
+
+                                {% if bis.get('message') %}
+                                    <p class="notice">
+                                        {{ bis.get('message') }}
+                                    </p>
+                                {% endif %}
+
+                            </div>
+
+                        {% endif %}
+
+
+                        <!-- WHO COMPARISON -->
+
+                        {% if who %}
+
+                            <div class="card parameter-card">
+
+                                <strong>WHO comparison</strong>
+
+                                <p class="notice">
+                                    Status:
+                                    {{ who.get('status', 'Not available') }}
+                                </p>
+
+                                {% if who.get('guideline_value') is not none %}
+                                    <p>
+                                        Guideline value:
+                                        {{ who.get('guideline_value') }}
+                                        {{ who.get('unit', '') }}
+                                    </p>
+                                {% endif %}
+
+                                {% if who.get('provisional') %}
+                                    <span class="badge badge-warning">
+                                        Provisional guideline
+                                    </span>
+                                {% endif %}
+
+                                {% if who.get('message') %}
+                                    <p class="notice">
+                                        {{ who.get('message') }}
+                                    </p>
+                                {% endif %}
+
+                            </div>
+
+                        {% endif %}
+
+
+                        <!-- INDIVIDUAL SAMPLE RESULTS -->
+
+                        <h3 style="margin-top:20px;">
+                            Individual sample results
+                        </h3>
+
+                        <div class="grid two-grid">
+
+                            <div>
+                                <div class="eyebrow">
+                                    Records checked
+                                </div>
+
+                                <div class="number">
+                                    {{ individual.get('records_checked', 0) }}
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="eyebrow">
+                                    Records compared
+                                </div>
+
+                                <div class="number">
+                                    {{ individual.get('records_compared', 0) }}
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="eyebrow">
+                                    Above reference
+                                </div>
+
+                                <div class="number">
+                                    {{ individual.get('records_above_reference', 0) }}
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="eyebrow">
+                                    Review required
+                                </div>
+
+                                <div class="number">
+                                    {{ individual.get('records_with_review_required', 0) }}
+                                </div>
+                            </div>
+
+                        </div>
+
+                        {% if individual.get('sample_comparison_note') %}
+                            <p class="notice">
+                                {{ individual.get('sample_comparison_note') }}
+                            </p>
+                        {% endif %}
+
+
+                        <!-- POSSIBLE CONCERNS -->
+
+                        <h3 style="margin-top:20px;">
+                            Possible health concerns
+                        </h3>
+
+                        <ul>
+                            {% for concern in item.get(
+                                'possible_health_concerns', []
+                            ) %}
+                                <li>{{ concern }}</li>
+                            {% else %}
+                                <li>
+                                    No specific health concern was provided.
+                                </li>
+                            {% endfor %}
+                        </ul>
+
+
+                        <!-- POSSIBLE CAUSES -->
+
+                        <h3>Possible causes</h3>
+
+                        <ul>
+                            {% for cause in item.get('possible_causes', []) %}
+                                <li>{{ cause }}</li>
+                            {% else %}
+                                <li>
+                                    Further investigation is required.
+                                </li>
+                            {% endfor %}
+                        </ul>
+
+
+                        <!-- RECOMMENDED ACTIONS -->
+
+                        <h3>Recommended actions</h3>
+
+                        <ul>
+                            {% for action in item.get(
+                                'recommended_actions', []
+                            ) %}
+                                <li>{{ action }}</li>
+                            {% else %}
+                                <li>
+                                    Confirm the measurement and consult
+                                    an accredited water-testing laboratory.
+                                </li>
+                            {% endfor %}
+                        </ul>
+
+                    </div>
+
+                {% endfor %}
+
+            {% else %}
+
+                <p class="notice">
+                    No parameter findings are stored in this report.
+                    Check the health-assessment data generated during
+                    CSV upload.
+                </p>
+
+            {% endif %}
+
+
+            <!-- LIMITATIONS -->
+
+            <p class="notice">
+                {{ health.get(
+                    'disclaimer',
+                    'This is a preliminary screening assessment, not a drinking-water safety certification.'
+                ) }}
+            </p>
+
+        {% else %}
+
+            <p class="notice">
+                Scientific health assessment data is not available
+                for this saved report. A new assessment may be required.
+            </p>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- AQUASENSE AI RESEARCH REPORT -->
+
+    <section class="card">
+
+        <div class="report-heading">
+
+            <div>
+                <h2>8. AquaSense AI Research Report</h2>
+
+                <p class="subtitle">
+                    AI interpretation combined with external
+                    water-quality research.
+                </p>
+            </div>
+
+            {% if ai_report and ai_report.status == 'success' %}
+
+                <span class="badge badge-success">
+                    Research completed
+                </span>
+
+            {% elif ai_report and ai_report.status == 'unavailable' %}
+
+                <span class="badge badge-warning">
+                    Research unavailable
+                </span>
+
+            {% else %}
+
+                <span class="badge">
+                    Not generated
+                </span>
+
+            {% endif %}
+
+        </div>
+
+
+        {% if ai_report and ai_report.status == 'success' %}
+
+            <div class="ai-status">
+
+                <strong>AI research completed.</strong>
+
+                <span>
+                    The generated interpretation is based on the
+                    available dataset findings and retrieved research.
+                </span>
+
+            </div>
+
+
+            {% if ai_report.model %}
+
+                <p class="notice">
+                    AI model: {{ ai_report.model }}
+                </p>
+
+            {% endif %}
+
+
+            {% if ai_report.report_markdown %}
+
+                <div class="ai-content"
+                     id="ai-report-content"
+                     data-markdown="{{ ai_report.report_markdown|e }}">
+                </div>
+
+            {% else %}
+
+                <p class="notice">
+                    The AI research process completed, but no report
+                    text was saved.
+                </p>
+
+            {% endif %}
+
+
+            <!-- RESEARCH CITATIONS -->
+
+            <div class="ai-sources">
+
+                <h3>Research Sources and References</h3>
+
+                {% if ai_report.citations %}
+
+                    <ol>
+
+                        {% for citation in ai_report.citations %}
+
+                            <li>
+
+                                <a href="{{ citation.url }}"
+                                   target="_blank"
+                                   rel="noopener noreferrer">
+
+                                    {{ citation.title or 'Research source' }}
+
+                                </a>
+
+                            </li>
+
+                        {% endfor %}
+
+                    </ol>
+
+                {% else %}
+
+                    <p class="notice">
+                        No external source citations were returned.
+                        Do not treat this AI interpretation as
+                        independently verified research.
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+
+            <p class="notice">
+                AI-generated interpretation is for informational
+                and educational purposes. Verify standards and
+                health-related conclusions using authoritative
+                sources and laboratory tests.
+            </p>
+
+
+        {% elif ai_report and ai_report.status == 'unavailable' %}
+
+
+            <!-- AI ERROR MESSAGE -->
+
+            <div class="ai-error">
+
+                <h3>AI research could not be completed.</h3>
+
+                <p>
+                    The machine-learning and scientific assessment
+                    results above remain available.
+                </p>
+
+                {% set error_message = ai_report.get(
+                    'error',
+                    'The AI service could not complete the research request.'
+                ) %}
+
+                <p>
+                    <strong>Error details:</strong>
+                    {{ error_message }}
+                </p>
+
+                {% if 'rate limit' in error_message|lower
+                      or '429' in error_message %}
+
+                    <p>
+                        <strong>What you can do:</strong>
+                    </p>
+
+                    <ul>
+                        <li>Wait before submitting another AI request.</li>
+                        <li>Check your Gemini API usage and rate limits.</li>
+                        <li>Verify the API project's billing and quota.</li>
+                        <li>Check the terminal for the complete error.</li>
+                    </ul>
+
+                {% elif 'api key' in error_message|lower
+                      or 'authentication' in error_message|lower
+                      or '401' in error_message %}
+
+                    <p>
+                        Check that your Gemini API key is valid,
+                        correctly configured and available to Flask.
+                    </p>
+
+                {% else %}
+
+                    <p>
+                        Check your Gemini API configuration, network
+                        connection and terminal error details.
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+
+            {% if ai_report.report_markdown %}
+
+                <div class="ai-content">
+                    {{ ai_report.report_markdown }}
+                </div>
+
+            {% endif %}
+
+
+        {% else %}
+
+            <div class="ai-status">
+
+                AI interpretation is not available for this report.
+                The scientific and machine-learning results above
+                remain available.
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- IMPORTANT LIMITATIONS -->
+
+    <section class="card">
+
+        <h2>9. Important Limitations</h2>
+
+        <p class="notice">
+            AquaSense provides screening estimates, not a medical
+            diagnosis or official drinking-water safety certification.
+            Health implications depend on actual concentrations,
+            exposure duration, individual susceptibility and
+            laboratory confirmation.
+        </p>
+
+        <p class="notice">
+            Parameters with unverified measurement units or
+            definitions must not be compared with numerical
+            standards.
+        </p>
+
+        <p class="notice">
+            A machine-learning prediction of potable does not prove
+            that a water sample is safe to drink. Complete laboratory
+            testing against applicable drinking-water standards
+            is necessary.
+        </p>
+
+    </section>
+
+
+    <!-- FOOTER BUTTONS -->
+
+    <div class="no-print" style="margin-top:20px;">
+
+        <a class="btn btn-outline"
+           href="{{ url_for('history') }}">
+
+            ← Back to history
+
+        </a>
+
+        <a class="btn"
+           href="{{ url_for('dashboard') }}">
+
+            Return to dashboard
+
+        </a>
+
+    </div>
+
+
+    <!-- SAFE MARKDOWN DISPLAY -->
+
+    <script>
+    (function () {
+
+        const container = document.getElementById(
+            "ai-report-content"
+        );
+
+        if (!container) return;
+
+        const markdown = container.dataset.markdown || "";
+
+        function addText(parent, text) {
+            parent.appendChild(
+                document.createTextNode(text)
+            );
+        }
+
+        function inlineFormat(parent, text) {
+
+            const pattern = /(\*\*[^*]+\*\*|`[^`]+`|\*[^*]+\*)/g;
+
+            let lastIndex = 0;
+            let match;
+
+            while ((match = pattern.exec(text)) !== null) {
+
+                addText(
+                    parent,
+                    text.slice(lastIndex, match.index)
+                );
+
+                const token = match[0];
+
+                let element;
+
+                if (token.startsWith("**")) {
+
+                    element = document.createElement("strong");
+                    element.textContent = token.slice(2, -2);
+
+                } else if (token.startsWith("`")) {
+
+                    element = document.createElement("code");
+                    element.textContent = token.slice(1, -1);
+
+                } else {
+
+                    element = document.createElement("em");
+                    element.textContent = token.slice(1, -1);
+
+                }
+
+                parent.appendChild(element);
+
+                lastIndex = pattern.lastIndex;
+            }
+
+            addText(parent, text.slice(lastIndex));
+        }
+
+
+        const lines = markdown.split(/\r?\n/);
+
+        let list = null;
+        let listType = null;
+
+        function closeList() {
+            list = null;
+            listType = null;
+        }
+
+
+        for (const line of lines) {
+
+            const trimmed = line.trim();
+
+            if (!trimmed) {
+                closeList();
+                continue;
+            }
+
+
+            if (/^---+$/.test(trimmed)) {
+
+                closeList();
+
+                container.appendChild(
+                    document.createElement("hr")
+                );
+
+                continue;
+            }
+
+
+            const heading = trimmed.match(/^(#{1,3})\s+(.+)$/);
+
+            if (heading) {
+
+                closeList();
+
+                const level = heading[1].length;
+
+                const element = document.createElement(
+                    "h" + level
+                );
+
+                inlineFormat(element, heading[2]);
+
+                container.appendChild(element);
+
+                continue;
+            }
+
+
+            const unordered = trimmed.match(/^[-*]\s+(.+)$/);
+
+            const ordered = trimmed.match(/^\d+\.\s+(.+)$/);
+
+            if (unordered || ordered) {
+
+                const currentType = unordered ? "ul" : "ol";
+
+                if (!list || listType !== currentType) {
+
+                    closeList();
+
+                    list = document.createElement(currentType);
+                    listType = currentType;
+
+                    container.appendChild(list);
+                }
+
+                const item = document.createElement("li");
+
+                inlineFormat(
+                    item,
+                    (unordered || ordered)[1]
+                );
+
+                list.appendChild(item);
+
+                continue;
+            }
+
+
+            closeList();
+
+            const paragraph = document.createElement("p");
+
+            inlineFormat(paragraph, trimmed);
+
+            container.appendChild(paragraph);
+        }
+
+    })();
+    </script>
+
+</main>
+
+</body>
+</html>

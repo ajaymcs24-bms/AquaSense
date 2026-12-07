@@ -1,0 +1,333 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Environment | AquaSense</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/environment.css') }}">
+</head>
+
+<body>
+<div class="app-layout">
+
+    <aside class="sidebar">
+        <a href="{{ url_for('dashboard') }}" class="brand">
+            Aqua<span>Sense</span>
+        </a>
+
+        <p class="nav-heading">WORKSPACE</p>
+
+        <nav>
+            <a href="{{ url_for('dashboard') }}">▦ Dashboard</a>
+            <a href="{{ url_for('dashboard') }}#upload">↑ Dataset Analysis</a>
+            <a href="{{ url_for('history') }}">▤ Reports & History</a>
+            <a href="{{ url_for('environment') }}" class="active">🌿 Environment</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="water-icon">💧</div>
+            <h3>Protect Every Drop</h3>
+            <p>Understand water pollution. Support a healthier environment.</p>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <span class="eyebrow">AQUASENSE / ENVIRONMENT</span>
+                <h1>Environment & Water Health</h1>
+                <p>Explore the relationship between water quality,
+                   environmental pollution and ecosystem health.</p>
+            </div>
+
+            <a href="{{ url_for('dashboard') }}" class="back-button">
+                ← Dashboard
+            </a>
+        </header>
+
+        <section class="hero">
+            <div class="hero-content">
+                <span class="hero-tag">WATER • LIFE • SUSTAINABILITY</span>
+                <h2>Healthy Water.<br>Healthy Environment.</h2>
+                <p>
+                    Water pollution affects aquatic ecosystems,
+                    biodiversity and communities. Understanding
+                    water-quality parameters helps us identify
+                    potential concerns and take informed action.
+                </p>
+                <a href="#pollution" class="hero-button">
+                    Explore Environmental Insights ↓
+                </a>
+            </div>
+
+            <div class="hero-visual">
+                <div class="circle circle-one"></div>
+                <div class="circle circle-two"></div>
+                <div class="hero-drop">💧</div>
+                <div class="floating-leaf leaf-one">🌿</div>
+                <div class="floating-leaf leaf-two">🍃</div>
+                <div class="visual-caption">Every drop matters</div>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">OUR ENVIRONMENT</span>
+                    <h2>Why Water Quality Matters</h2>
+                    <p>Water is essential for ecosystems, agriculture
+                       and everyday life.</p>
+                </div>
+            </div>
+
+            <div class="info-grid">
+                <article class="info-card">
+                    <div class="card-icon">🐟</div>
+                    <h3>Aquatic Ecosystems</h3>
+                    <p>
+                        Polluted water can disturb aquatic habitats,
+                        affect fish and other organisms, and reduce
+                        biodiversity.
+                    </p>
+                </article>
+
+                <article class="info-card">
+                    <div class="card-icon">🌱</div>
+                    <h3>Soil & Agriculture</h3>
+                    <p>
+                        Contaminated water used for irrigation may
+                        affect soil quality, crops and agricultural
+                        productivity.
+                    </p>
+                </article>
+
+                <article class="info-card">
+                    <div class="card-icon">🏘️</div>
+                    <h3>Human Communities</h3>
+                    <p>
+                        Unsafe water sources can create public-health
+                        concerns and increase the need for proper
+                        treatment and monitoring.
+                    </p>
+                </article>
+            </div>
+        </section>
+
+        <section class="section" id="pollution">
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">ENVIRONMENTAL CHALLENGES</span>
+                    <h2>Major Sources of Water Pollution</h2>
+                    <p>Some common activities that can introduce
+                       contaminants into water bodies.</p>
+                </div>
+            </div>
+
+            <div class="pollution-grid">
+                <article class="pollution-card">
+                    <div class="pollution-icon">🏭</div>
+                    <div>
+                        <h3>Industrial Discharge</h3>
+                        <p>
+                            Industrial wastewater may contain chemicals,
+                            metals and other pollutants when it is not
+                            properly treated.
+                        </p>
+                        <span class="topic-tag">Industrial pollution</span>
+                    </div>
+                </article>
+
+                <article class="pollution-card">
+                    <div class="pollution-icon">🚜</div>
+                    <div>
+                        <h3>Agricultural Runoff</h3>
+                        <p>
+                            Fertilizers, pesticides and soil can enter
+                            nearby water bodies through rainfall
+                            and surface runoff.
+                        </p>
+                        <span class="topic-tag">Agricultural pollution</span>
+                    </div>
+                </article>
+
+                <article class="pollution-card">
+                    <div class="pollution-icon">🏙️</div>
+                    <div>
+                        <h3>Domestic Wastewater</h3>
+                        <p>
+                            Untreated sewage, household chemicals
+                            and detergents can affect the quality
+                            of rivers and lakes.
+                        </p>
+                        <span class="topic-tag">Domestic pollution</span>
+                    </div>
+                </article>
+
+                <article class="pollution-card">
+                    <div class="pollution-icon">🗑️</div>
+                    <div>
+                        <h3>Plastic & Solid Waste</h3>
+                        <p>
+                            Improper disposal of plastic and solid waste
+                            can contaminate water bodies and threaten
+                            aquatic organisms.
+                        </p>
+                        <span class="topic-tag">Waste pollution</span>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <section class="section parameter-section">
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">AQUASENSE CONNECTION</span>
+                    <h2>Water Quality Parameters</h2>
+                    <p>
+                        These are the nine parameters used in the
+                        AquaSense dataset analysis.
+                    </p>
+                </div>
+            </div>
+
+            <div class="parameter-grid">
+
+                <article class="parameter-card">
+                    <span class="parameter-symbol">pH</span>
+                    <h3>pH</h3>
+                    <p>Indicates how acidic or alkaline the water is.</p>
+                </article>
+
+                <article class="parameter-card">
+                    <span class="parameter-symbol">Ca</span>
+                    <h3>Hardness</h3>
+                    <p>Related to dissolved calcium and magnesium salts.</p>
+                </article>
+
+                <article class="parameter-card">
+                    <span class="parameter-symbol">TDS</span>
+                    <h3>Solids</h3>
+                    <p>Represents dissolved solids when the measurement
+                       is defined as TDS.</p>
+                </article>
+
+                <article class="parameter-card">
+                    <span class="parameter-symbol">Cl</span>
+                    <h3>Chloramines</h3>
+                    <p>Disinfection chemicals used in some water
+                       treatment processes.</p>
+                </article>
+
+                <article class="parameter-card">
+                    <span class="parameter-symbol">SO₄</span>
+                    <h3>Sulfate</h3>
+                    <p>A naturally occurring ion that can also enter
+                       water through human activities.</p>
+                </article>
+
+                <article class="parameter-card">
+                    <span class="parameter-symbol">EC</span>
+                    <h3>Conductivity</h3>
+                    <p>Indicates the ability of water to conduct
+                       electrical current.</p>
+                </article>
+
+                <article class="parameter-card">
+                    <span class="parameter-symbol">OC</span>
+                    <h3>Organic Carbon</h3>
+                    <p>Represents organic carbon present in the
+                       water sample.</p>
+                </article>
+
+                <article class="parameter-card">
+                    <span class="parameter-symbol">THM</span>
+                    <h3>Trihalomethanes</h3>
+                    <p>Disinfection by-products that can form when
+                       disinfectants react with organic matter.</p>
+                </article>
+
+                <article class="parameter-card">
+                    <span class="parameter-symbol">NTU</span>
+                    <h3>Turbidity</h3>
+                    <p>Measures water cloudiness caused by suspended
+                       particles.</p>
+                </article>
+
+            </div>
+
+            <div class="important-note">
+                <span>ⓘ</span>
+                <p>
+                    Parameter values need correct measurement units
+                    and suitable reference standards before regulatory
+                    comparison. Dataset predictions alone cannot
+                    certify that water is safe to drink.
+                </p>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">SUSTAINABLE ACTION</span>
+                    <h2>How Can We Protect Water?</h2>
+                    <p>Small actions can contribute to long-term
+                       environmental protection.</p>
+                </div>
+            </div>
+
+            <div class="action-grid">
+                <article class="action-card">
+                    <span>♻️</span>
+                    <h3>Reduce Waste</h3>
+                    <p>Dispose of plastic, chemicals and household
+                       waste responsibly.</p>
+                </article>
+
+                <article class="action-card">
+                    <span>🚰</span>
+                    <h3>Save Water</h3>
+                    <p>Prevent unnecessary water wastage and use
+                       water efficiently.</p>
+                </article>
+
+                <article class="action-card">
+                    <span>🌳</span>
+                    <h3>Protect Water Bodies</h3>
+                    <p>Support clean rivers, lakes, wetlands and
+                       surrounding ecosystems.</p>
+                </article>
+
+                <article class="action-card">
+                    <span>🔬</span>
+                    <h3>Monitor Water Quality</h3>
+                    <p>Use appropriate testing and certified
+                       laboratory analysis to investigate concerns.</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="closing-banner">
+            <div>
+                <span class="eyebrow">OUR SHARED RESPONSIBILITY</span>
+                <h2>Be aware. Take action. Protect water.</h2>
+                <p>
+                    Environmental protection begins with understanding
+                    the impact of our everyday activities.
+                </p>
+            </div>
+            <div class="closing-icon">🌍</div>
+        </section>
+
+        <footer>
+            <span>© 2026 AquaSense</span>
+            <span>Water Quality Intelligence & Environmental Awareness</span>
+        </footer>
+
+    </main>
+</div>
+</body>
+</html>

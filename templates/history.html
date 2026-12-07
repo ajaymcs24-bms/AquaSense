@@ -1,0 +1,424 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AquaSense | Reports & History</title>
+
+    <style>
+        :root {
+            --bg: #071b22;
+            --sidebar: #092b34;
+            --surface: #10343d;
+            --border: #24535a;
+            --text: #e8f5f3;
+            --muted: #a2c0bd;
+            --teal: #20c7b2;
+            --teal-dark: #0d9488;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            font-family: Inter, -apple-system, BlinkMacSystemFont,
+                         "Segoe UI", sans-serif;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .sidebar {
+            position: fixed;
+            inset: 0 auto 0 0;
+            width: 245px;
+            background: var(--sidebar);
+            border-right: 1px solid var(--border);
+            padding: 28px 17px;
+        }
+
+        .brand {
+            font-size: 25px;
+            font-weight: 800;
+            padding: 0 12px 34px;
+        }
+
+        .brand span {
+            color: var(--teal);
+        }
+
+        .nav-label {
+            color: #729a99;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            padding: 15px 12px 8px;
+        }
+
+        .nav a {
+            display: block;
+            padding: 12px 13px;
+            margin: 4px 0;
+            border-radius: 10px;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .nav a:hover,
+        .nav a.active {
+            color: var(--teal);
+            background: rgba(32, 199, 178, .12);
+        }
+
+        .main {
+            margin-left: 245px;
+            padding: 32px 35px 55px;
+            max-width: 1550px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 28px;
+        }
+
+        h1 {
+            font-size: 28px;
+            margin: 0 0 7px;
+        }
+
+        h2 {
+            font-size: 18px;
+            margin: 0 0 12px;
+        }
+
+        .subtitle {
+            color: var(--muted);
+            margin: 0;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 22px;
+        }
+
+        .summary-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 22px;
+        }
+
+        .summary-card span {
+            display: block;
+            color: var(--muted);
+            font-size: 12px;
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+
+        .summary-card strong {
+            display: block;
+            color: var(--teal);
+            font-size: 28px;
+            margin-top: 12px;
+        }
+
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            padding: 17px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .history-item:last-child {
+            border-bottom: 0;
+        }
+
+        .file-info {
+            min-width: 0;
+        }
+
+        .file-info strong {
+            display: block;
+            font-size: 14px;
+            overflow-wrap: anywhere;
+        }
+
+        .file-info small {
+            display: block;
+            color: var(--muted);
+            margin-top: 7px;
+            font-size: 12px;
+        }
+
+        .report-link {
+            display: inline-block;
+            background: var(--teal-dark);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 750;
+            white-space: nowrap;
+        }
+
+        .report-link:hover {
+            background: var(--teal);
+            color: #06252a;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 45px 20px;
+        }
+
+        .empty-icon {
+            font-size: 42px;
+            margin-bottom: 15px;
+        }
+
+        .empty-state h2 {
+            margin-bottom: 10px;
+        }
+
+        .empty-state p {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .btn {
+            display: inline-block;
+            margin-top: 20px;
+            background: var(--teal-dark);
+            color: white;
+            padding: 12px 18px;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 750;
+        }
+
+        .btn:hover {
+            background: var(--teal);
+            color: #06252a;
+        }
+
+        .notice {
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.7;
+            margin-top: 16px;
+        }
+
+        @media(max-width: 900px) {
+            .summary-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media(max-width: 760px) {
+            .sidebar {
+                position: static;
+                width: 100%;
+                padding: 18px;
+            }
+
+            .brand {
+                padding: 0 8px 15px;
+            }
+
+            .nav {
+                display: flex;
+                overflow-x: auto;
+                gap: 5px;
+            }
+
+            .nav-label {
+                display: none;
+            }
+
+            .nav a {
+                white-space: nowrap;
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 22px 15px 40px;
+            }
+
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .history-item {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            h1 {
+                font-size: 23px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+    <div class="brand">Aqua<span>Sense</span></div>
+
+    <nav class="nav">
+        <div class="nav-label">Workspace</div>
+
+        <a href="{{ url_for('dashboard') }}">
+            ◫ &nbsp; Dashboard
+        </a>
+
+        <a href="{{ url_for('dashboard') }}#upload">
+            ⇧ &nbsp; Dataset Analysis
+        </a>
+
+        <a class="active" href="{{ url_for('history') }}">
+            ▤ &nbsp; Reports & History
+        </a>
+
+        <div class="nav-label">Account</div>
+
+        <a href="{{ url_for('logout') }}">
+            ↪ &nbsp; Logout
+        </a>
+    </nav>
+</aside>
+
+<main class="main">
+
+    <header class="topbar">
+        <div>
+            <h1>Reports & History</h1>
+            <p class="subtitle">
+                View your previously uploaded datasets and analysis reports.
+            </p>
+        </div>
+
+        <a class="btn"
+           href="{{ url_for('dashboard') }}#upload">
+            + New Analysis
+        </a>
+    </header>
+
+    <section class="summary-grid">
+
+        <div class="summary-card">
+            <span>Total saved reports</span>
+            <strong>{{ reports|length }}</strong>
+        </div>
+
+        <div class="summary-card">
+            <span>Workspace</span>
+            <strong style="font-size:20px;">AquaSense</strong>
+        </div>
+
+        <div class="summary-card">
+            <span>Report storage</span>
+            <strong style="font-size:20px;">Personal</strong>
+        </div>
+
+    </section>
+
+    <section class="card">
+
+        <h2>Analysis history</h2>
+
+        <p class="subtitle">
+            Your saved dataset analysis records are listed below.
+        </p>
+
+        {% if reports %}
+
+            {% for item in reports %}
+
+                <div class="history-item">
+
+                    <div class="file-info">
+
+                        <strong>
+                            📄 {{ item.filename }}
+                        </strong>
+
+                        <small>
+                            Report ID: #{{ item.id }}
+                        </small>
+
+                        <small>
+                            Created: {{ item.created_at }}
+                        </small>
+
+                    </div>
+
+                    <a class="report-link"
+                       href="{{ url_for('report', report_id=item.id) }}">
+                        View Report →
+                    </a>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="empty-state">
+
+                <div class="empty-icon">📊</div>
+
+                <h2>No reports yet</h2>
+
+                <p>
+                    You haven't uploaded a dataset for analysis yet.
+                    Upload a CSV file to create your first AquaSense report.
+                </p>
+
+                <a class="btn"
+                   href="{{ url_for('dashboard') }}#upload">
+                    Upload Dataset
+                </a>
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+    <p class="notice">
+        Your report history is intended to show records belonging to
+        your account. Reports should be accessible only to their owner.
+    </p>
+
+</main>
+
+</body>
+</html>

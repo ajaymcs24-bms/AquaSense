@@ -1,0 +1,1418 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AquaSense | Dashboard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="app-body">
+
+<div class="app-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <a href="{{ url_for('dashboard') }}" class="brand">
+            Aqua<span>Sense</span>
+        </a>
+
+        <div class="nav-label">WORKSPACE</div>
+
+        <nav class="nav">
+
+            <a class="active" href="{{ url_for('dashboard') }}">
+                ▦ Dashboard
+            </a>
+
+            <a href="#upload">↑ Dataset Analysis</a>
+
+            <a href="#results">⌁ Analysis Results</a>
+
+            <a href="{{ url_for('history') }}">
+                ▤ Reports & History
+            </a>
+
+            <a href="{{ url_for('environment') }}">
+                🌿 Environment
+            </a>
+
+        </nav>
+
+        <div class="sidebar-note">
+
+            <strong>AquaSense Intelligence</strong>
+
+            <p>
+                Data-driven water quality insights from
+                uploaded CSV datasets.
+            </p>
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main">
+
+        <!-- HEADER -->
+        <header class="topbar">
+
+            <div>
+
+                <h1>Welcome, {{ user.name }}!</h1>
+
+                <p class="subtitle">
+                    Your water quality intelligence workspace
+                </p>
+
+            </div>
+
+            <div class="navbar-actions">
+
+                <details class="profile">
+
+                    <summary title="Account">👤</summary>
+
+                    <div class="profile-menu">
+
+                        <strong>{{ user.name }}</strong>
+
+                        <p>{{ user.email }}</p>
+
+                    </div>
+
+                </details>
+
+                <a class="btn btn-outline logout-button"
+                   href="{{ url_for('logout') }}">
+                    Logout ↗
+                </a>
+
+            </div>
+
+        </header>
+
+
+        <!-- FLASH MESSAGES -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+
+            {% for category, message in messages %}
+
+                <div class="flash-message {{ category }}">
+                    {{ message }}
+                </div>
+
+            {% endfor %}
+
+        {% endwith %}
+
+
+        <!-- OVERVIEW CARDS -->
+        <section class="grid overview-grid">
+
+            <div class="card">
+
+                <div class="eyebrow">PLATFORM</div>
+
+                <div class="big-number accent">
+                    AquaSense
+                </div>
+
+                <div class="metric-caption">
+                    Water quality intelligence
+                </div>
+
+            </div>
+
+
+            <div class="card">
+
+                <div class="eyebrow">ANALYSIS METHOD</div>
+
+                <div class="big-number">
+                    Hybrid AI
+                </div>
+
+                <div class="metric-caption">
+                    Random Forest + Gemini AI
+                </div>
+
+            </div>
+
+
+            <div class="card">
+
+                <div class="eyebrow">SAVED REPORTS</div>
+
+                <div class="big-number">
+                    {{ total_uploads }}
+                </div>
+
+                <div class="metric-caption">
+                    Saved dataset analyses
+                </div>
+
+            </div>
+
+
+            <div class="card">
+
+                <div class="eyebrow">CURRENT STATUS</div>
+
+                <div class="big-number accent">
+
+                    {% if latest_result %}
+                        Ready
+                    {% else %}
+                        Waiting
+                    {% endif %}
+
+                </div>
+
+                <div class="metric-caption">
+
+                    {% if latest_result %}
+                        Dataset analyzed
+                    {% else %}
+                        Upload a dataset to begin
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- CSV UPLOAD -->
+        <section class="section card" id="upload">
+
+            <div class="section-heading">
+
+                <div>
+
+                    <h2>Upload water quality dataset</h2>
+
+                    <p>
+                        Upload a CSV containing water quality parameters.
+                    </p>
+
+                </div>
+
+                <span class="badge">
+                    CSV · Maximum 20 MB
+                </span>
+
+            </div>
+
+
+            <div class="upload-box">
+
+                <form class="upload-form"
+                      method="POST"
+                      action="{{ url_for('upload') }}"
+                      enctype="multipart/form-data">
+
+                    <input type="file"
+                           name="dataset"
+                           accept=".csv"
+                           required>
+
+                    <button class="btn" type="submit">
+                        Analyze Dataset →
+                    </button>
+
+                </form>
+
+            </div>
+
+
+            <p class="notice">
+
+                Your first labelled CSV must contain a Potability
+                column with values 0 and 1.
+
+                Later CSV files can contain the nine required
+                water-quality parameters.
+
+                Other numeric water-quality parameters are also
+                included in dynamic statistical analysis.
+
+            </p>
+
+        </section>
+
+
+        <!-- ANALYSIS RESULTS -->
+        <section class="section" id="results">
+
+            <div class="section-heading">
+
+                <div>
+
+                    <h2>Analysis overview</h2>
+
+                    <p class="subtitle">
+                        Findings from your latest dataset analysis.
+                    </p>
+
+                </div>
+
+
+                {% if latest_result and latest_report_id %}
+
+                    <a class="btn btn-outline"
+                       href="{{ url_for('report', report_id=latest_report_id) }}">
+
+                        View Full Report →
+
+                    </a>
+
+                {% endif %}
+
+            </div>
+
+
+            {% if latest_result %}
+
+
+                <!-- AI REPORT STATUS -->
+                <div class="card">
+
+                    <div class="section-heading">
+
+                        <div>
+
+                            <div class="eyebrow">
+                                AQUASENSE AI
+                            </div>
+
+                            <h2>Gemini AI Research Status</h2>
+
+                        </div>
+
+
+                        {% if latest_ai_report and latest_ai_report.status == "success" %}
+
+                            <span class="badge">
+                                AI Report Ready
+                            </span>
+
+                        {% elif latest_ai_report and latest_ai_report.status == "unavailable" %}
+
+                            <span class="badge warning-badge">
+                                AI Unavailable
+                            </span>
+
+                        {% else %}
+
+                            <span class="badge warning-badge">
+                                Not Available
+                            </span>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    {% if latest_ai_report and latest_ai_report.status == "success" %}
+
+                        <p>
+
+                            Gemini has completed its independent
+                            research-based interpretation of your
+                            water quality dataset.
+
+                            The report includes scientific findings,
+                            potential health concerns, research sources
+                            and recommendations.
+
+                        </p>
+
+                        <p class="notice">
+                            Gemini is the primary AI interpreter.
+                            Its research conclusion may differ from
+                            the preliminary Python assessment.
+                        </p>
+
+
+                    {% elif latest_ai_report and latest_ai_report.status == "unavailable" %}
+
+                        <p>
+
+                            Statistical and preliminary scientific
+                            analysis is available, but Gemini could
+                            not complete its independent research.
+
+                        </p>
+
+                        <p class="notice">
+                            Check your Gemini API configuration,
+                            internet connection and API quota.
+                        </p>
+
+
+                    {% else %}
+
+                        <p>
+                            No AI interpretation is available
+                            for this report.
+                        </p>
+
+                    {% endif %}
+
+
+                    {% if latest_report_id %}
+
+                        <a class="btn"
+                           href="{{ url_for('report', report_id=latest_report_id) }}">
+
+                            Open Complete AI Report →
+
+                        </a>
+
+                    {% endif %}
+
+                </div>
+
+
+
+                <!-- SUMMARY CARDS -->
+                <div class="grid metric-grid">
+
+
+                    <div class="card">
+
+                        <div class="eyebrow">
+                            TOTAL RECORDS
+                        </div>
+
+                        <div class="big-number">
+                            {{ latest_result.total_records }}
+                        </div>
+
+                        <div class="metric-caption">
+                            Rows analyzed
+                        </div>
+
+                    </div>
+
+
+                    {% if latest_result.ml_status == 'completed' %}
+
+
+                        <div class="card">
+
+                            <div class="eyebrow">
+                                PREDICTED POTABLE
+                            </div>
+
+                            <div class="big-number accent">
+                                {{ latest_result.potable_count }}
+                            </div>
+
+                            <div class="metric-caption">
+                                Predicted class 1
+                            </div>
+
+                        </div>
+
+
+                        <div class="card">
+
+                            <div class="eyebrow">
+                                PREDICTED NOT POTABLE
+                            </div>
+
+                            <div class="big-number">
+                                {{ latest_result.not_potable_count }}
+                            </div>
+
+                            <div class="metric-caption">
+                                Predicted class 0
+                            </div>
+
+                        </div>
+
+
+                    {% else %}
+
+
+                        <div class="card">
+
+                            <div class="eyebrow">
+                                ML STATUS
+                            </div>
+
+                            <div class="big-number">
+                                Skipped
+                            </div>
+
+                            <div class="metric-caption">
+                                Statistical analysis only
+                            </div>
+
+                        </div>
+
+
+                        <div class="card">
+
+                            <div class="eyebrow">
+                                DETECTED PARAMETERS
+                            </div>
+
+                            <div class="big-number">
+                                {{ latest_result.numeric_parameters|length }}
+                            </div>
+
+                            <div class="metric-caption">
+                                Numeric parameters analysed
+                            </div>
+
+                        </div>
+
+
+                    {% endif %}
+
+
+                    <div class="card">
+
+                        <div class="eyebrow">
+                            MISSING VALUES
+                        </div>
+
+                        <div class="big-number">
+                            {{ latest_result.total_missing }}
+                        </div>
+
+                        <div class="metric-caption">
+                            Missing values in dataset
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- MODEL PERFORMANCE -->
+                {% if latest_result.ml_status == 'completed'
+                      and latest_result.mode == 'training'
+                      and latest_result.metrics %}
+
+
+                    <div class="section">
+
+                        <h2>Model performance</h2>
+
+                        <p class="subtitle">
+                            Performance on held-out test records.
+                        </p>
+
+
+                        <div class="grid metric-grid section">
+
+
+                            <div class="card">
+
+                                <div class="eyebrow">
+                                    ACCURACY
+                                </div>
+
+                                <div class="big-number">
+                                    {{ latest_result.metrics.accuracy }}%
+                                </div>
+
+                            </div>
+
+
+                            <div class="card">
+
+                                <div class="eyebrow">
+                                    PRECISION
+                                </div>
+
+                                <div class="big-number">
+                                    {{ latest_result.metrics.precision }}%
+                                </div>
+
+                            </div>
+
+
+                            <div class="card">
+
+                                <div class="eyebrow">
+                                    RECALL
+                                </div>
+
+                                <div class="big-number">
+                                    {{ latest_result.metrics.recall }}%
+                                </div>
+
+                            </div>
+
+
+                            <div class="card">
+
+                                <div class="eyebrow">
+                                    F1 SCORE
+                                </div>
+
+                                <div class="big-number">
+                                    {{ latest_result.metrics.f1_score }}%
+                                </div>
+
+                            </div>
+
+
+                        </div>
+
+                    </div>
+
+
+                {% elif latest_result.ml_status == 'completed' %}
+
+
+                    <div class="notice">
+
+                        This dataset was processed using your
+                        previously trained Random Forest model.
+
+                        Evaluation metrics are unavailable because
+                        this CSV does not contain known Potability labels.
+
+                    </div>
+
+
+                {% else %}
+
+
+                    <div class="notice">
+
+                        Machine-learning classification was skipped.
+
+                        {{ latest_result.ml_message }}
+
+                    </div>
+
+
+                {% endif %}
+
+
+
+                <!-- PREDICTION DISTRIBUTION -->
+                {% if latest_result.ml_status == 'completed' %}
+
+
+                    <div class="grid two-grid section">
+
+
+                        <div class="card">
+
+                            <h2>Prediction distribution</h2>
+
+                            <p class="subtitle">
+                                Model classifications across records.
+                            </p>
+
+
+                            <div class="bar-row">
+
+                                <div class="bar-label">
+
+                                    <span>Predicted potable</span>
+
+                                    <span>
+                                        {{ latest_result.potable_count }}
+                                    </span>
+
+                                </div>
+
+
+                                <div class="bar-track">
+
+                                    <div class="bar-fill"
+                                         style="width: {{ (latest_result.potable_count / latest_result.total_records * 100) if latest_result.total_records else 0 }}%">
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+
+                            <div class="bar-row">
+
+                                <div class="bar-label">
+
+                                    <span>Predicted not potable</span>
+
+                                    <span>
+                                        {{ latest_result.not_potable_count }}
+                                    </span>
+
+                                </div>
+
+
+                                <div class="bar-track">
+
+                                    <div class="bar-fill amber"
+                                         style="width: {{ (latest_result.not_potable_count / latest_result.total_records * 100) if latest_result.total_records else 0 }}%">
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+
+                        <!-- DATASET QUALITY -->
+                        <div class="card">
+
+                            <h2>Dataset quality</h2>
+
+
+                            {% if latest_result.mode == 'training' %}
+
+
+                                <div class="bar-row">
+
+                                    <div class="bar-label">
+
+                                        <span>Training records</span>
+
+                                        <span>
+                                            {{ latest_result.training_records }}
+                                        </span>
+
+                                    </div>
+
+
+                                    <div class="bar-track">
+
+                                        <div class="bar-fill"
+                                             style="width: {{ (latest_result.training_records / latest_result.total_records * 100) if latest_result.total_records else 0 }}%">
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+
+                                <div class="bar-row">
+
+                                    <div class="bar-label">
+
+                                        <span>Testing records</span>
+
+                                        <span>
+                                            {{ latest_result.testing_records }}
+                                        </span>
+
+                                    </div>
+
+
+                                    <div class="bar-track">
+
+                                        <div class="bar-fill amber"
+                                             style="width: {{ (latest_result.testing_records / latest_result.total_records * 100) if latest_result.total_records else 0 }}%">
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+
+                            {% else %}
+
+
+                                <p class="notice">
+                                    This dataset was used for prediction.
+                                    Training and testing counts refer to
+                                    the earlier training process.
+                                </p>
+
+
+                            {% endif %}
+
+
+                            <p class="notice">
+
+                                Duplicate rows:
+                                {{ latest_result.duplicate_rows }}
+
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                {% else %}
+
+
+                    <section class="section card">
+
+                        <h2>Dataset analysis</h2>
+
+                        <p>
+                            Your uploaded dataset was analysed using
+                            dynamic statistical analysis without
+                            generating unsupported ML predictions.
+                        </p>
+
+                        <p class="notice">
+                            {{ latest_result.interpretation }}
+                        </p>
+
+                    </section>
+
+
+                {% endif %}
+
+
+
+                <!-- SCIENTIFIC HEALTH ASSESSMENT -->
+                {% if latest_result.health_assessment %}
+
+
+                    {% set health = latest_result.health_assessment %}
+
+                    {% set health_summary = health.get('summary', {}) %}
+
+                    {% set assessed = health.get(
+                        'total_parameters',
+                        health_summary.get('total_numeric_parameters', 0)
+                    ) %}
+
+
+                    {% set comparable = health.get(
+                        'comparable_parameters',
+                        health_summary.get('within_configured_limits', 0)
+                        + health_summary.get('review_required', 0)
+                        + health_summary.get('high_attention', 0)
+                    ) %}
+
+
+                    {% set attention = health.get(
+                        'parameters_requiring_attention',
+                        health_summary.get('review_required', 0)
+                        + health_summary.get('high_attention', 0)
+                    ) %}
+
+
+                    {% set unassessed = health.get(
+                        'unassessed_parameters',
+                        []
+                    ) %}
+
+
+                    <section class="section card">
+
+
+                        <div class="section-heading">
+
+                            <div>
+
+                                <h2>
+                                    Scientific Health Assessment
+                                </h2>
+
+                                <p>
+                                    Preliminary parameter-wise
+                                    reference comparison and
+                                    possible concerns.
+                                </p>
+
+                            </div>
+
+
+                            <span class="badge">
+                                Python Assessment
+                            </span>
+
+                        </div>
+
+
+
+                        <div class="grid metric-grid">
+
+
+                            <div class="card">
+
+                                <div class="eyebrow">
+                                    PARAMETERS ASSESSED
+                                </div>
+
+                                <div class="big-number">
+                                    {{ assessed }}
+                                </div>
+
+                            </div>
+
+
+                            <div class="card">
+
+                                <div class="eyebrow">
+                                    COMPARABLE
+                                </div>
+
+                                <div class="big-number accent">
+                                    {{ comparable }}
+                                </div>
+
+                            </div>
+
+
+                            <div class="card">
+
+                                <div class="eyebrow">
+                                    NEED ATTENTION
+                                </div>
+
+                                <div class="big-number">
+                                    {{ attention }}
+                                </div>
+
+                            </div>
+
+
+                            <div class="card">
+
+                                <div class="eyebrow">
+                                    UNASSESSED
+                                </div>
+
+                                <div class="big-number">
+                                    {{ unassessed|length }}
+                                </div>
+
+                            </div>
+
+
+                        </div>
+
+
+
+                        <p class="notice">
+
+                            This is a preliminary screening assessment,
+                            not a drinking-water safety certification.
+
+                            Gemini independently reviews these findings
+                            in the AI research report.
+
+                        </p>
+
+
+                        {% if latest_report_id %}
+
+                            <a class="btn btn-outline"
+                               href="{{ url_for('report', report_id=latest_report_id) }}">
+
+                                View Health Assessment →
+
+                            </a>
+
+                        {% endif %}
+
+
+                    </section>
+
+
+                {% endif %}
+
+
+
+                <!-- PARAMETER STATISTICS -->
+                <section class="section">
+
+
+                    <h2>Parameter insights</h2>
+
+                    <p class="subtitle">
+
+                        Statistical summary of uploaded
+                        numeric water-quality measurements.
+
+                    </p>
+
+
+                    <div class="grid parameter-grid section">
+
+
+                        {% for parameter, values in latest_result.parameter_statistics.items() %}
+
+
+                            <div class="card parameter-card">
+
+
+                                <h3>{{ parameter }}</h3>
+
+
+                                <div class="parameter-values">
+
+
+                                    <div>
+
+                                        <small>MEAN</small>
+
+                                        <strong>
+                                            {{ values.mean }}
+                                        </strong>
+
+                                    </div>
+
+
+                                    <div>
+
+                                        <small>MEDIAN</small>
+
+                                        <strong>
+                                            {{ values.median }}
+                                        </strong>
+
+                                    </div>
+
+
+                                    <div>
+
+                                        <small>MINIMUM</small>
+
+                                        <strong>
+                                            {{ values.minimum }}
+                                        </strong>
+
+                                    </div>
+
+
+                                    <div>
+
+                                        <small>MAXIMUM</small>
+
+                                        <strong>
+                                            {{ values.maximum }}
+                                        </strong>
+
+                                    </div>
+
+
+                                    <div>
+
+                                        <small>MISSING</small>
+
+                                        <strong>
+                                            {{ values.missing }}
+                                        </strong>
+
+                                    </div>
+
+
+                                    <div>
+
+                                        <small>IQR OUTLIERS</small>
+
+                                        <strong>
+                                            {{ latest_result.outlier_counts.get(parameter, values.get('outlier_count', 0)) }}
+                                        </strong>
+
+                                    </div>
+
+
+                                </div>
+
+
+                            </div>
+
+
+                        {% else %}
+
+
+                            <div class="card">
+
+                                <p>
+                                    No numeric parameter statistics
+                                    are available.
+                                </p>
+
+                            </div>
+
+
+                        {% endfor %}
+
+
+                    </div>
+
+
+                </section>
+
+
+
+                <!-- SAMPLE PREDICTIONS AND MISSING VALUES -->
+                <section class="section grid two-grid">
+
+
+                    {% if latest_result.ml_status == 'completed' %}
+
+
+                        <div class="card">
+
+                            <h2>Sample predictions</h2>
+
+
+                            <div class="table-wrap">
+
+                                <table>
+
+                                    <thead>
+
+                                        <tr>
+                                            <th>Record</th>
+                                            <th>Prediction</th>
+                                            <th>Probability</th>
+                                        </tr>
+
+                                    </thead>
+
+
+                                    <tbody>
+
+
+                                        {% for item in latest_result.prediction_preview %}
+
+
+                                            <tr>
+
+                                                <td>
+                                                    {{ item.record }}
+                                                </td>
+
+                                                <td>
+                                                    {{ item.prediction }}
+                                                </td>
+
+                                                <td>
+                                                    {{ item.probability }}%
+                                                </td>
+
+                                            </tr>
+
+
+                                        {% else %}
+
+
+                                            <tr>
+                                                <td colspan="3">
+                                                    No prediction preview available.
+                                                </td>
+                                            </tr>
+
+
+                                        {% endfor %}
+
+
+                                    </tbody>
+
+                                </table>
+
+                            </div>
+
+                        </div>
+
+
+                    {% else %}
+
+
+                        <div class="card">
+
+                            <h2>Prediction preview</h2>
+
+                            <p class="notice">
+                                ML predictions were not generated
+                                for this dataset.
+                            </p>
+
+                        </div>
+
+
+                    {% endif %}
+
+
+
+                    <!-- MISSING VALUES -->
+                    <div class="card">
+
+
+                        <h2>Missing parameter values</h2>
+
+
+                        {% for parameter, count in latest_result.missing_values.items() %}
+
+
+                            <div class="bar-row">
+
+
+                                <div class="bar-label">
+
+                                    <span>{{ parameter }}</span>
+
+                                    <span>{{ count }}</span>
+
+                                </div>
+
+
+                                <div class="bar-track">
+
+                                    <div class="bar-fill amber"
+                                         style="width: {{ (count / latest_result.original_records * 100) if latest_result.original_records else 0 }}%">
+                                    </div>
+
+                                </div>
+
+
+                            </div>
+
+
+                        {% else %}
+
+
+                            <p>
+                                No missing-value information available.
+                            </p>
+
+
+                        {% endfor %}
+
+
+                    </div>
+
+
+                </section>
+
+
+
+                <!-- BASIC INTERPRETATION -->
+                <section class="section card">
+
+
+                    <div class="eyebrow">
+                        AQUASENSE ANALYSIS
+                    </div>
+
+
+                    <h2>Automated analysis interpretation</h2>
+
+
+                    <p>
+                        {{ latest_result.interpretation }}
+                    </p>
+
+
+
+                    <h3 style="margin-top:20px;">
+                        Preliminary recommended next steps
+                    </h3>
+
+
+                    {% for recommendation in latest_result.recommendations %}
+
+
+                        <div class="recommendation-row">
+
+                            <p>{{ recommendation }}</p>
+
+                        </div>
+
+
+                    {% endfor %}
+
+
+
+                    <p class="notice">
+
+                        Machine-learning predictions and statistical
+                        analysis are screening tools. They do not
+                        establish that water is safe for drinking.
+
+                    </p>
+
+
+                </section>
+
+
+
+                <!-- COMPLETE REPORT -->
+                {% if latest_report_id %}
+
+
+                    <section class="section card">
+
+
+                        <div class="eyebrow">
+                            AQUASENSE GEMINI RESEARCH
+                        </div>
+
+
+                        <h2>Complete AquaSense Report</h2>
+
+
+                        <p>
+
+                            View your complete machine-learning analysis,
+                            preliminary scientific assessment, Gemini's
+                            independent research conclusion, source
+                            citations and recommendations.
+
+                        </p>
+
+
+                        <a class="btn"
+                           href="{{ url_for('report', report_id=latest_report_id) }}">
+
+                            Open Complete Report →
+
+                        </a>
+
+
+                    </section>
+
+
+                {% endif %}
+
+
+
+            {% else %}
+
+
+                <!-- EMPTY STATE -->
+                <div class="card empty-state">
+
+
+                    <div class="symbol">
+                        💧
+                    </div>
+
+
+                    <h2>No analysis available yet</h2>
+
+
+                    <p>
+
+                        Upload your water quality CSV dataset to see
+                        predictions, model metrics, parameter insights
+                        and Gemini AI research.
+
+                    </p>
+
+
+                </div>
+
+
+            {% endif %}
+
+
+        </section>
+
+
+
+        <!-- RECENT HISTORY -->
+        <section class="section card" id="history">
+
+
+            <div class="section-heading">
+
+
+                <div>
+
+                    <h2>Recent analysis history</h2>
+
+                    <p>
+                        Your saved dataset analyses.
+                    </p>
+
+                </div>
+
+
+                <a class="btn btn-outline"
+                   href="{{ url_for('history') }}">
+
+                    View History →
+
+                </a>
+
+
+            </div>
+
+
+
+            {% if reports %}
+
+
+                {% for item in reports %}
+
+
+                    <div class="history-row">
+
+
+                        <div>
+
+                            <strong>
+                                {{ item.filename }}
+                            </strong>
+
+                            <small>
+                                {{ item.created_at }}
+                            </small>
+
+                        </div>
+
+
+                        <a href="{{ url_for('report', report_id=item.id) }}">
+                            Open report →
+                        </a>
+
+
+                    </div>
+
+
+                {% endfor %}
+
+
+
+            {% else %}
+
+
+                <p class="empty-message">
+                    No saved analyses yet.
+                </p>
+
+
+            {% endif %}
+
+
+        </section>
+
+
+
+        <!-- FOOTER -->
+        <footer>
+
+            © 2026 AquaSense |
+            Intelligent Water Quality Assessment
+
+        </footer>
+
+
+    </main>
+
+</div>
+
+</body>
+</html>

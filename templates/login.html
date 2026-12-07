@@ -1,0 +1,126 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | AquaSense</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="auth-page">
+
+<header class="auth-navbar">
+
+    <a href="/" class="brand">
+        💧 Aqua<span>Sense</span>
+    </a>
+
+    <div>
+        <span>New to AquaSense?</span>
+        <a href="{{ url_for('register') }}" class="login-link">
+            Create account
+        </a>
+    </div>
+
+</header>
+
+<main class="auth-layout login-layout">
+
+    <section class="auth-intro">
+
+        <span class="eyebrow">WELCOME BACK</span>
+
+        <h1>Your water quality insights are waiting.</h1>
+
+        <p>
+            Sign in to access your dashboard, upload datasets
+            and review your previous analysis reports.
+        </p>
+
+        <div class="benefit-list">
+            <p>✓ Your personal analysis dashboard</p>
+            <p>✓ Previous dataset reports</p>
+            <p>✓ Trained machine-learning predictions</p>
+            <p>✓ Water quality risk screening</p>
+        </div>
+
+        <div class="intro-note">
+            <span>💧</span>
+            <div>
+                <strong>AquaSense Intelligence</strong>
+                <small>Turning water data into meaningful insights.</small>
+            </div>
+        </div>
+
+    </section>
+
+    <section class="auth-card login-card">
+
+        <span class="account-label">● SECURE LOGIN</span>
+
+        <h2>Welcome back!</h2>
+
+        <p class="muted">
+            Log in to continue to AquaSense.
+        </p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="alert {{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST" action="{{ url_for('login') }}">
+
+            <label for="email">Email Address</label>
+
+            <input
+                id="email"
+                type="email"
+                name="email"
+                placeholder="Enter your registered email"
+                autocomplete="email"
+                required
+            >
+
+            <label for="password">Password</label>
+
+            <input
+                id="password"
+                type="password"
+                name="password"
+                placeholder="Enter your password"
+                autocomplete="current-password"
+                required
+            >
+
+            <button type="submit" class="auth-button">
+                Log In →
+            </button>
+
+        </form>
+
+        <div class="auth-bottom">
+            Don't have an account?
+            <a href="{{ url_for('register') }}">Create account</a>
+        </div>
+
+        <div class="security-note">
+            🔒 Secure access to your AquaSense account.
+        </div>
+
+    </section>
+
+</main>
+
+<footer class="auth-footer">
+    © 2026 AquaSense | Water Quality Intelligence
+</footer>
+
+</body>
+</html>
